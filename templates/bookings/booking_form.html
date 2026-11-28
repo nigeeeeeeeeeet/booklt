@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm"><div class="card-body p-4">
+      <h1 class="h4 mb-3">{{ title }}</h1>
+      <form method="post" id="booking-form" data-exclude="{{ form.instance.pk|default:'' }}" novalidate>{% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for e in field.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+        {% endfor %}
+        <div id="availability" class="alert alert-secondary py-2 small">Оберіть кімнату та дати — перевіримо доступність.</div>
+        <button class="btn btn-primary" type="submit">Зберегти</button>
+        <a href="{% url 'my_bookings' %}" class="btn btn-link">Назад</a>
+      </form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script nonce="{{ request.csp_nonce }}">window.CHECK_URL = "{% url 'check_availability' %}";</script>
+<script src="{% static 'js/booking.js' %}"></script>
+{% endblock %}

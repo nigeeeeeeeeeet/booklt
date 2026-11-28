@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ room.name }}{% endblock %}
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-6">
+    {% if room.image %}<img src="{{ room.image.url }}" class="room-hero-img" alt="{{ room.name }}" data-room-img="{{ room.pk }}" fetchpriority="high" decoding="async">
+    {% else %}<div class="room-hero-img room-img-placeholder" data-room-img="{{ room.pk }}"></div>{% endif %}
+  </div>
+  <div class="col-lg-6">
+    <span class="badge bg-secondary">{{ room.room_type }}</span>
+    <h1 class="h3 mt-2">{{ room.name }}</h1>
+    <p>{{ room.description|linebreaksbr }}</p>
+    <ul class="list-unstyled">
+      <li><strong>Вмістимість:</strong> {{ room.capacity }}</li>
+      <li><strong>Ціна:</strong> {{ room.price_per_hour }} грн/год</li>
+      <li><strong>Особливості:</strong> {% for f in room.features.all %}{{ f }}{% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</li>
+    </ul>
+    {% if room.is_active %}
+      <a href="{% url 'booking_create' %}?room={{ room.pk }}" class="btn btn-primary">Забронювати</a>
+    {% else %}
+      <span class="badge bg-danger">Недоступна</span>
+    {% endif %}
+    <a href="#availability" class="btn btn-outline-secondary">Календар</a>
+  </div>
+</div>
+
+<section id="availability" class="glass-card availability mt-4">
+  <div class="availability-head">
+    <div>
+      <h2 class="h5 mb-1">Доступність</h2>
+      <p class="text-muted small mb-0">
+        {% if room.is_active %}Виділіть вільний проміжок у календарі — ми підставимо його у форму бронювання.{% else %}Кімната зараз недоступна для бронювання.{% endif %}
+        {% if room.is_active and not user.is_authenticated %}Для бронювання знадобиться вхід.{% endif %}
+      </p>
+    </div>
+    <div class="small text-muted availability-legend">
+      <span class="legend legend-busy"></span> Підтверджено
+      <span class="legend legend-pending ms-2"></span> Очікує
+    </div>
+  </div>
+  <div id="calendar" class="calendar-box calendar-compact"
+       data-events-url="{% url 'calendar_events' %}"
+       data-room="{{ room.pk }}"
+       data-book-url="{% url 'booking_create' %}"
+       data-selectable="{% if room.is_active %}1{% else %}0{% endif %}"
+       data-compact="1"></div>
+</section>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
+<script src="{% static 'js/calendar.js' %}" defer></script>
+{% endblock %}

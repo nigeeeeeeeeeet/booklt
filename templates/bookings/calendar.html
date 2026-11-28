@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Календар{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Календар доступності</h1>
+<div class="row g-2 mb-3">
+  <div class="col-md-4">
+    <select id="filter-type" class="form-select">
+      <option value="">Усі типи</option>
+      {% for t in room_types %}<option value="{{ t.id }}">{{ t.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4">
+    <select id="filter-room" class="form-select">
+      <option value="">Усі кімнати</option>
+      {% for r in rooms %}<option value="{{ r.id }}" {% if request.GET.room == r.id|stringformat:"s" %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="col-md-4 small text-muted align-self-center">
+    <span class="legend legend-busy"></span> Підтверджено
+    <span class="legend legend-pending ms-2"></span> Очікує
+    · вільний час — без позначок
+  </div>
+</div>
+<div id="calendar" class="calendar-box" data-events-url="{% url 'calendar_events' %}"></div>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js" defer></script>
+<script src="{% static 'js/calendar.js' %}" defer></script>
+{% endblock %}

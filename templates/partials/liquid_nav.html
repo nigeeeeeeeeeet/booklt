@@ -1,0 +1,50 @@
+{% comment %}
+Liquid Navbar "Waterline" — React-компонент: frontend/src/components/ui/liquid-glass-navbar.tsx
+Збірка: cd frontend && npm run build → static/navbar/liquid-navbar.{js,css}
+Активний пункт визначається за request.resolver_match.url_name і передається у JSON.
+{% endcomment %}
+{% with urlname=request.resolver_match.url_name %}
+<div id="liquid-nav-root"></div>
+<script id="liquid-nav-data" type="application/json">
+{
+  "items": [
+    {
+      "label": "Кімнати",
+      "href": "{% url 'room_list' %}",
+      "icon": "home",
+      "fx": "glow",
+      "active": {% if urlname == 'room_list' or urlname == 'room_detail' %}true{% else %}false{% endif %}
+    },
+    {
+      "label": "Календар",
+      "href": "{% url 'calendar' %}",
+      "icon": "calendar",
+      "fx": "drop",
+      "active": {% if urlname == 'calendar' %}true{% else %}false{% endif %}
+    }{% if user.is_authenticated %},
+    {
+      "label": "Забронювати",
+      "href": "{% url 'booking_create' %}",
+      "icon": "plus",
+      "fx": "pop",
+      "active": {% if urlname == 'booking_create' %}true{% else %}false{% endif %}
+    },
+    {
+      "label": "Мої бронювання",
+      "href": "{% url 'my_bookings' %}",
+      "icon": "bookings",
+      "fx": "wave",
+      "active": {% if urlname == 'my_bookings' or urlname == 'booking_edit' %}true{% else %}false{% endif %}
+    }{% endif %}
+  ]
+}
+</script>
+<noscript>
+  <a class="nav-link" href="{% url 'room_list' %}">Кімнати</a>
+  <a class="nav-link" href="{% url 'calendar' %}">Календар</a>
+  {% if user.is_authenticated %}
+    <a class="nav-link" href="{% url 'booking_create' %}">Забронювати</a>
+    <a class="nav-link" href="{% url 'my_bookings' %}">Мої бронювання</a>
+  {% endif %}
+</noscript>
+{% endwith %}

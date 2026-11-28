@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Мої бронювання{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Мої бронювання</h1>
+  <a href="{% url 'booking_create' %}" class="btn btn-primary">Нове бронювання</a>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead><tr><th>Кімната</th><th>Початок</th><th>Завершення</th><th>Вартість</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>{{ b.room.name }}</td>
+      <td>{{ b.start_datetime|date:"d.m.Y H:i" }}</td>
+      <td>{{ b.end_datetime|date:"d.m.Y H:i" }}</td>
+      <td>{{ b.total_price }} грн</td>
+      <td><span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span>{% if b.is_paid %} <span class="badge bg-success">Оплачено</span>{% endif %}</td>
+      <td class="text-end">
+        {% if payments_enabled and b.status != 'cancelled' and not b.is_paid %}<a href="{% url 'booking_pay' b.pk %}" class="btn btn-sm btn-primary">Оплатити</a>{% endif %}
+        {% if b.status == 'pending' and not b.is_paid %}<a href="{% url 'booking_edit' b.pk %}" class="btn btn-sm btn-outline-secondary">Редагувати</a>{% endif %}
+        {% if b.status != 'cancelled' %}
+        <form method="post" action="{% url 'booking_cancel' b.pk %}" class="d-inline" data-confirm="Скасувати бронювання?">{% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger">Скасувати</button>
+        </form>{% endif %}
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-muted text-center">Бронювань поки немає.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

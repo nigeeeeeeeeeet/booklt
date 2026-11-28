@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}Керування бронюваннями{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Керування бронюваннями</h1>
+  <form method="get">
+    <select name="status" class="form-select" data-autosubmit>
+      <option value="">Усі статуси</option>
+      {% for value, label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+  <thead><tr><th>#</th><th>Кімната</th><th>Гість</th><th>Період</th><th>Сума</th><th>Статус</th><th></th></tr></thead>
+  <tbody>
+  {% for b in bookings %}
+    <tr>
+      <td>{{ b.pk }}</td>
+      <td>{{ b.room.name }}</td>
+      <td>{{ b.guest_name }}<br><small class="text-muted">{{ b.guest_email }} ({{ b.user.username }})</small></td>
+      <td>{{ b.start_datetime|date:"d.m.Y H:i" }}<br>{{ b.end_datetime|date:"d.m.Y H:i" }}</td>
+      <td>{{ b.total_price }} грн</td>
+      <td><span class="badge status-{{ b.status }}">{{ b.get_status_display }}</span></td>
+      <td class="text-end text-nowrap">
+        {% if b.status == 'pending' %}
+        <form method="post" action="{% url 'staff_booking_action' b.pk 'confirm' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Підтвердити</button></form>{% endif %}
+        {% if b.status != 'cancelled' %}
+        <form method="post" action="{% url 'staff_booking_action' b.pk 'cancel' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-warning">Відмінити</button></form>{% endif %}
+        <a href="{% url 'staff_booking_edit' b.pk %}" class="btn btn-sm btn-outline-secondary">Ред.</a>
+        <form method="post" action="{% url 'staff_booking_action' b.pk 'delete' %}" class="d-inline" data-confirm="Видалити назавжди?">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Видалити</button></form>
+      </td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="7" class="text-center text-muted">Бронювань немає.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

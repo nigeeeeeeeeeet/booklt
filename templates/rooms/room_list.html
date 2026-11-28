@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block title %}Кімнати{% endblock %}
+{% block content %}
+<section class="hero glass-card">
+  <span class="hero-tag">Бронювання онлайн</span>
+  <h1>Знайдіть ідеальний простір<br>для вашого заходу</h1>
+  <p>Переговорні, коворкінги та зали — перевіряйте доступність у реальному часі й бронюйте за хвилину.</p>
+  <div class="d-flex flex-wrap gap-2 justify-content-center">
+    <a class="btn btn-primary btn-lg" href="#rooms">Обрати кімнату</a>
+    <a class="btn btn-outline-secondary btn-lg" href="{% url 'calendar' %}">Календар доступності</a>
+  </div>
+  <div class="hero-stats">
+    <div><strong>{{ rooms|length }}</strong><span>кімнат</span></div>
+    <div><strong>{{ room_types|length }}</strong><span>типів</span></div>
+    <div><strong>24/7</strong><span>онлайн-бронювання</span></div>
+  </div>
+</section>
+<div id="rooms" class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Кімнати та місця</h1>
+  <form method="get" class="d-flex gap-2">
+    <select name="type" class="form-select" data-autosubmit>
+      <option value="">Усі типи</option>
+      {% for t in room_types %}
+        <option value="{{ t.id }}" {% if selected_type == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+<div class="row g-4">
+  {% for room in rooms %}
+    <div class="col-md-6 col-lg-4">
+      <div class="card room-card h-100 shadow-sm">
+        {% if room.image %}<img src="{{ room.image.url }}" class="card-img-top room-img" alt="{{ room.name }}" data-room-img="{{ room.pk }}" decoding="async"{% if forloop.counter > 3 %} loading="lazy"{% endif %}>
+        {% else %}<div class="room-img room-img-placeholder" data-room-img="{{ room.pk }}"></div>{% endif %}
+        <div class="card-body d-flex flex-column">
+          <span class="badge bg-secondary align-self-start mb-2">{{ room.room_type }}</span>
+          <h2 class="h5">{{ room.name }}</h2>
+          <p class="text-muted small mb-2">До {{ room.capacity }} осіб · {{ room.price_per_hour }} грн/год</p>
+          <p class="mb-2">{% for f in room.features.all %}<span class="badge bg-light text-dark border">{{ f }}</span> {% endfor %}</p>
+          <a href="{% url 'room_detail' room.pk %}" class="btn btn-outline-primary mt-auto">Детальніше</a>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <p class="text-muted">Кімнат не знайдено. Створіть демо-дані командою <code>python manage.py seed_rooms</code>.</p>
+  {% endfor %}
+</div>
+
+<section class="faq-section" aria-labelledby="faq-title">
+  <h2 id="faq-title" class="mb-3">Часті запитання</h2>
+  <div class="liquid-faq" data-liquid-accordion data-tone="dark" data-open="0">
+    <div class="faq-item">
+      <h3 class="faq-q">Як забронювати кімнату?</h3>
+      <div class="faq-a">Відкрийте кімнату й виділіть вільний час у її календарі — форма бронювання відкриється з уже підставленими датами. Підтвердіть дані, і бронювання потрапить до адміністратора.</div>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Чи можна змінити або скасувати бронювання?</h3>
+      <div class="faq-a">Так. У розділі «Мої бронювання» можна змінити бронювання, яке очікує підтвердження й ще не оплачене, або скасувати його. Оплачене бронювання змінює лише адміністратор.</div>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Що робити, якщо потрібного часу немає в календарі?</h3>
+      <div class="faq-a">Це означає, що його вже зайняло інше бронювання. Оберіть інший проміжок або іншу кімнату — на календарі кожної кімнати видно, коли вона вільна.</div>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Як розраховується вартість?</h3>
+      <div class="faq-a">Ціна вказана на картці кімнати за годину. Підсумкова сума залежить від тривалості бронювання.</div>
+    </div>
+    <div class="faq-item">
+      <h3 class="faq-q">Чи захищені мої дані?</h3>
+      <div class="faq-a">Імена та email гостей зберігаються в зашифрованому вигляді, а вхід до панелі керування захищений двофакторною автентифікацією.</div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,8 @@
+Django>=5.1,<5.3
+Pillow>=10.0
+cryptography>=42
+argon2-cffi>=23.1
+qrcode>=7.4        # QR-код для налаштування 2FA (необов'язково: без нього показується лише ключ)
+gunicorn>=22.0; sys_platform != "win32"   # продакшн-сервер (див. deploy/)
+# psycopg[binary]>=3.1   # розкоментуйте при DJANGO_DB_ENGINE=postgres
+# redis>=5.0             # розкоментуйте при DJANGO_REDIS_URL

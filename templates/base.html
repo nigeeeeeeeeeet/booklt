@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="uk" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csp-nonce" content="{{ request.csp_nonce }}">
+  <script nonce="{{ request.csp_nonce }}">
+  // Після ПОВНОГО перезавантаження одразу показуємо останній кадр мозаїки — без чорного спалаху.
+  try {
+    var f = sessionStorage.getItem("bgFrame");
+    if (f) { document.documentElement.style.backgroundImage = "url('" + f + "')"; document.documentElement.classList.add("bg-cached"); }
+  } catch (e) {}
+  </script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%2300A2FF' d='M12 2.7s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 9.7 12 2.7 12 2.7Z'/%3E%3C/svg%3E">
+  <title>{% block title %}Бронювання{% endblock %} · BookIt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preload" as="image" href="{% static 'img/bg.webp' %}" fetchpriority="low">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <link href="{% static 'navbar/liquid-navbar.css' %}" rel="stylesheet">
+  <link href="{% static 'css/liquid-accordion.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <canvas id="bg-canvas" class="bg-canvas" data-src="{% static 'img/bg.webp' %}" aria-hidden="true"></canvas>
+  <div class="bg-dim" aria-hidden="true"></div>
+  <nav class="navbar navbar-expand-lg navbar-dark site-navbar">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'room_list' %}">BookIt</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <div class="navbar-nav me-auto d-flex flex-wrap align-items-center gap-2">
+          {% include 'partials/liquid_nav.html' %}
+          {% if user.is_staff %}
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">Керування</button>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="{% url 'staff_dashboard' %}">Дашборд</a></li>
+                <li><a class="dropdown-item" href="{% url 'staff_booking_list' %}">Бронювання</a></li>
+                <li><a class="dropdown-item" href="{% url 'staff_room_list' %}">Кімнати</a></li>
+                <li><a class="dropdown-item" href="{% url 'admin:index' %}" data-no-pjax>Адмінка Django</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'twofa_setup' %}">Двофакторний захист</a></li>
+              </ul>
+            </div>
+          {% endif %}
+        </div>
+        <ul class="navbar-nav align-items-lg-center">
+          {% if user.is_authenticated %}
+            <li class="nav-item"><span class="navbar-text me-3">{{ user.username }}</span></li>
+            <li class="nav-item">
+              <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+                <button class="btn btn-outline-light btn-sm" type="submit">Вийти</button>
+              </form>
+            </li>
+          {% else %}
+            <li class="nav-item"><a class="liquid-btn" href="{% url 'login' %}">Увійти</a></li>
+            <li class="nav-item"><a class="liquid-btn liquid-btn-bright" href="{% url 'register' %}">Реєстрація</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="container py-4 flex-grow-1">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
+        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer py-3 mt-auto text-center text-muted">
+    <div class="container">© BookIt — система бронювання</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="{% static 'js/bg-mosaic.js' %}" defer></script>
+  <script src="{% static 'js/liquid-buttons.js' %}" defer></script>
+  <script src="{% static 'js/liquid-accordion.js' %}" defer></script>
+  <script src="{% static 'js/transitions.js' %}" defer></script>
+  <script type="module" src="{% static 'navbar/liquid-navbar.js' %}"></script>
+  {# Скрипти конкретної сторінки: PJAX-перехід підміняє цей блок і виконує скрипти нової сторінки #}
+  <div id="page-scripts" hidden>{% block scripts %}{% endblock %}</div>
+</body>
+</html>

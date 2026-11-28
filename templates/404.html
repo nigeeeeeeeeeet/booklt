@@ -1,0 +1,6 @@
+{% extends 'error_base.html' %}
+{% block err_title %}Сторінку не знайдено{% endblock %}
+{% block err_code %}404{% endblock %}
+{% block err_heading %}Тут нічого немає{% endblock %}
+{% block err_text %}Сторінку не знайдено — можливо, посилання застаріло або містить помилку.{% endblock %}
+{% block err_extra %}<a class="liquid-btn liquid-btn-bright liquid-btn-lg" href="{% url 'calendar' %}">Календар</a>{% endblock %}

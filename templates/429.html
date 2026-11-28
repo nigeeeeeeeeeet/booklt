@@ -1,0 +1,5 @@
+{% extends 'error_base.html' %}
+{% block err_title %}Забагато запитів{% endblock %}
+{% block err_code %}429{% endblock %}
+{% block err_heading %}Повільніше, будь ласка{% endblock %}
+{% block err_text %}{{ message }}{% if retry_minutes %} Спробуйте ще раз приблизно через {{ retry_minutes }} хв.{% endif %}{% endblock %}

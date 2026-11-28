@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="uk" data-bs-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Форма застаріла · BookIt</title>
+  <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body class="d-flex flex-column min-vh-100" style="background:#050505;color:#f5f5f5">
+  <main class="container py-5 flex-grow-1">
+    <div class="auth-wrap err-wrap">
+      <div class="auth-card auth-card-wide err-card">
+        <div class="err-code" aria-hidden="true">403</div>
+        <h1 class="auth-title">Форма застаріла</h1>
+        <p class="err-text">Токен безпеки не збігся — зазвичай це означає, що сторінка була відкрита надто довго або у кількох вкладках. Поверніться назад, оновіть сторінку та надішліть форму ще раз.</p>
+        <div class="err-actions"><a class="liquid-btn liquid-btn-lg" href="/">На головну</a></div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

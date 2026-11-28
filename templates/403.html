@@ -1,0 +1,6 @@
+{% extends 'error_base.html' %}
+{% block err_title %}Доступ заборонено{% endblock %}
+{% block err_code %}403{% endblock %}
+{% block err_heading %}Доступ заборонено{% endblock %}
+{% block err_text %}{% if exception %}{{ exception }}{% else %}У вас немає прав для перегляду цієї сторінки.{% endif %}{% endblock %}
+{% block err_extra %}{% if not user.is_authenticated %}<a class="liquid-btn liquid-btn-bright liquid-btn-lg" href="{% url 'login' %}">Увійти</a>{% endif %}{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}{% block err_title %}Помилка{% endblock %}{% endblock %}
+{% block content %}
+<div class="auth-wrap err-wrap">
+  <div class="card auth-card auth-card-wide err-card">
+    <div class="err-code" aria-hidden="true">{% block err_code %}!{% endblock %}</div>
+    <h1 class="auth-title">{% block err_heading %}Щось пішло не так{% endblock %}</h1>
+    <p class="err-text">{% block err_text %}{% endblock %}</p>
+    <div class="err-actions">
+      <a class="liquid-btn liquid-btn-lg" href="{% url 'room_list' %}">На головну</a>
+      {% block err_extra %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

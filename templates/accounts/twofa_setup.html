@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Налаштування 2FA{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="card auth-card auth-card-wide">
+    {% include 'registration/_logo.html' %}
+    <p class="auth-sub">
+      {% if reconfigure %}Додатковий пристрій для двофакторного захисту{% else %}Увімкніть двофакторний захист панелі керування{% endif %}
+    </p>
+    <ol class="twofa-steps">
+      <li>Встановіть застосунок-автентифікатор (Google Authenticator, Authy, 1Password, Microsoft Authenticator).</li>
+      <li>Скануйте QR-код або введіть ключ вручну.</li>
+      <li>Введіть 6-значний код, який показує застосунок.</li>
+    </ol>
+    {% if qr_svg %}<div class="qr-box" role="img" aria-label="QR-код для налаштування 2FA">{{ qr_svg|safe }}</div>{% endif %}
+    <div class="secret-box" title="Ключ для ручного введення"><span>{{ secret }}</span></div>
+    <a class="auth-foot" href="{{ otpauth_uri }}">Відкрити в застосунку на цьому пристрої</a>
+    <form method="post" novalidate class="w-100 mt-3">{% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <input class="form-control auth-input otp-input" name="code" inputmode="numeric" autocomplete="one-time-code"
+             pattern="[0-9 ]*" maxlength="7" placeholder="000 000" aria-label="Код підтвердження" required>
+      <hr class="auth-hr">
+      <button class="liquid-btn liquid-btn-lg w-100" type="submit">Увімкнути захист</button>
+    </form>
+    <p class="auth-foot text-center">Збережіть ключ у менеджері паролів: якщо загубите телефон, адміністратор зможе скинути 2FA командою <code>reset_2fa</code>.</p>
+  </div>
+</div>
+{% endblock %}

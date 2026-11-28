@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block title %}Оплата{% endblock %}
+{% block content %}
+<div class="pay-layout">
+  <div class="pc-stage" id="pc-stage">
+    <div class="pc-scene" id="pc-scene"><div class="pc-card" id="pc-card" data-theme="sky">
+      <div class="pc-face pc-front" id="pc-front">
+        <div class="pc-water"><i></i></div>
+        <canvas class="pc-gl" id="pc-gl" aria-hidden="true"></canvas>
+        <div class="pc-ui">
+          <div class="pc-top"><span>BookIt</span><span id="pc-brand"></span></div>
+          <div class="pc-chip"></div>
+          <div class="pc-num" id="pc-number">•••• •••• •••• ••••</div>
+          <div class="pc-bottom">
+            <div><small>Власник</small><b id="pc-name">YOUR NAME</b></div>
+            <div><small>Діє до</small><b id="pc-expiry">MM/YY</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="pc-face pc-back"><div class="pc-stripe"></div><div class="pc-cvcrow"><div class="pc-sig"></div><div class="pc-cvc" id="pc-cvc">•••</div></div></div>
+    </div></div>
+  </div>
+
+  <div class="glass-card pay-panel" id="pay-panel">
+    <canvas class="pay-gl" id="pay-gl" aria-hidden="true"></canvas>
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div><small class="text-muted text-uppercase">Оплата бронювання</small><div class="fw-semibold">{{ booking.room.name }}</div></div>
+      <div class="pay-amount">{{ booking.total_price|floatformat:0 }} грн</div>
+    </div>
+    <p class="small text-muted mb-3">{{ booking.start_datetime|date:"d.m.Y H:i" }} — {{ booking.end_datetime|date:"d.m.Y H:i" }}</p>
+    <form id="pay-form" novalidate>{% csrf_token %}
+      <div class="mb-3"><label class="form-label small" for="in-number">Номер картки</label>
+        <input id="in-number" class="form-control" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234"><div class="text-danger small" id="err-number"></div></div>
+      <div class="mb-3"><label class="form-label small" for="in-name">Ім'я на картці</label>
+        <input id="in-name" class="form-control" autocomplete="cc-name" placeholder="Alex Rivera"><div class="text-danger small" id="err-name"></div></div>
+      <div class="row g-3 mb-3">
+        <div class="col-6"><label class="form-label small" for="in-expiry">Діє до</label>
+          <input id="in-expiry" class="form-control" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY"><div class="text-danger small" id="err-expiry"></div></div>
+        <div class="col-6"><label class="form-label small" for="in-cvc">CVC</label>
+          <input id="in-cvc" class="form-control" inputmode="numeric" autocomplete="cc-csc" placeholder="123"><div class="text-danger small" id="err-cvc"></div></div>
+      </div>
+      <button type="submit" class="pay-btn" id="pay-btn"><span id="pay-label">Сплатити {{ booking.total_price|floatformat:0 }} грн</span></button>
+      <div class="text-danger small text-center mt-2" id="pay-error" role="alert"></div>
+      <p class="small text-muted text-center mt-3 mb-0">🔒 Демо-оплата: дані картки нікуди не надсилаються.</p>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% load static %}
+<script src="{% static 'js/checkout.js' %}"></script>
+{% endblock %}
