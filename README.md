@@ -22,6 +22,7 @@ python manage.py runserver
 ```bash
 python manage.py test
 ```
+![Описание картинки](Снимок экрана 2026-11-28 094633.png)
 
 ## Структура
 - `accounts` — реєстрація, логін, логаут (стандартний `User`)
